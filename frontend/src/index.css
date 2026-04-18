@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    font-family:
+      'Noto Serif SC', 'Fraunces', Georgia, serif;
+    background: #f5f2ed;
+    color: #2a2a28;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9d4c7;
+  border-radius: 3px;
+}
+
+/* ---------- 淡入 ---------- */
+@keyframes softFade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-in {
+  animation: softFade 0.4s ease-out both;
+}
+
+/* ---------- 输入中三点 ---------- */
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.typing-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9a9a7a;
+  animation: blink 1.2s infinite;
+}
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 可编辑区域 ---------- */
+.editor-rich {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  line-height: 2;
+  color: #222;
+  outline: none;
+  min-height: 300px;
+}
+.editor-rich p {
+  margin-bottom: 0.1em;
+  text-indent: 2em;
+}
+.editor-rich .hl {
+  background: #f0e4c5;
+  padding: 0 2px;
+  border-radius: 2px;
+  transition: background 1.4s ease-out;
+}
+.editor-rich .hl.fade {
+  background: transparent;
+}
+.editor-rich[data-empty='true']::before {
+  content: attr(data-placeholder);
+  color: #8a8a85;
+  font-style: italic;
+  font-family: 'Fraunces', 'Noto Serif SC', serif;
+  text-indent: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- 作品片段卡片装饰印 ---------- */
+.piece-card-plate {
+  position: relative;
+}
+.piece-card-plate::before {
+  content: '片段 · fragment';
+  position: absolute;
+  top: -9px;
+  left: 20px;
+  background: #fffefa;
+  padding: 0 10px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #5a5a40;
+  text-transform: uppercase;
+}
+
+/* ---------- 登入卡片装饰印 ---------- */
+.enter-plate {
+  position: relative;
+}
+.enter-plate::before {
+  content: '登入 · enter';
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  background: #fbf9f4;
+  padding: 0 10px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: #5a5a40;
+  text-transform: uppercase;
+}
+
+/* ---------- slider ---------- */
+.ne-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: #d9d4c7;
+  outline: none;
+}
+.ne-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #5a5a40;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #f5f2ed;
+  box-shadow: 0 0 0 1px #5a5a40;
+}
+.ne-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #5a5a40;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #f5f2ed;
+  box-shadow: 0 0 0 1px #5a5a40;
+}
+
+/* ---------- 下拉 ---------- */
+.ne-select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 24px;
+  background:
+    linear-gradient(45deg, transparent 50%, #8a8a85 50%) no-repeat right 6px top 14px / 5px 5px,
+    linear-gradient(-45deg, transparent 50%, #8a8a85 50%) no-repeat right 11px top 14px / 5px 5px;
+}
+
+/* ---------- 通用淡化线 ---------- */
+.rule-gradient {
+  height: 1px;
+  background: linear-gradient(to right, #d9d4c7 0%, #d9d4c7 60%, transparent);
+}

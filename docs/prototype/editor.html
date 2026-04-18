@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创作 · 叙事引擎</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+  html, body { height: 100%; overflow: hidden; }
+
+  /* ===== 风格条 ===== */
+  .style-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 28px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 13px;
+    height: 51px;
+  }
+  .style-label {
+    color: var(--ink-faded);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  .style-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    padding: 3px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .tag-on { background: var(--accent); color: #f5f2ed; }
+  .tag-off {
+    background: transparent;
+    color: var(--ink-faded);
+    border: 1px solid var(--rule);
+  }
+  .tag-off:hover {
+    border-color: var(--accent-soft);
+    color: var(--ink-soft);
+  }
+  .style-add {
+    color: var(--accent);
+    font-size: 12px;
+    margin-left: auto;
+    cursor: pointer;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+  .style-add:hover { text-decoration: underline; }
+
+  /* ===== 主布局 ===== */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(420px, 2fr) 3fr;
+    height: calc(100vh - 54px - 51px);
+  }
+  .panel-chat {
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    min-height: 0;
+  }
+  .panel-write {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-editor);
+    min-height: 0;
+  }
+
+  /* ===== 对话 ===== */
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px 10px;
+  }
+
+  .msg { margin-bottom: 26px; max-width: 92%; }
+  .msg-ai { padding-right: 20px; }
+  .msg-user {
+    margin-left: auto;
+    background: var(--user-bubble);
+    padding: 12px 18px;
+    border-radius: 2px 16px 16px 16px;
+    max-width: 80%;
+  }
+
+  .msg-meta {
+    font-size: 11px;
+    color: var(--ink-faded);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    letter-spacing: 0.18em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .msg-ai .msg-meta::before { content: "— "; }
+
+  .msg-body {
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.85;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .msg-body p + p { margin-top: 0.8em; }
+  .msg-user .msg-body { color: var(--ink); }
+
+  /* ===== 作品卡片 ===== */
+  .piece-card {
+    margin: 20px 0 6px;
+    background: var(--piece-bg);
+    border: 1px solid var(--piece-edge);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px 14px;
+    border-radius: 2px;
+    position: relative;
+    box-shadow: 0 1px 0 rgba(90, 90, 64, 0.04),
+                0 6px 18px -12px rgba(42, 42, 40, 0.2);
+  }
+  .piece-card::before {
+    content: "片段 · fragment";
+    position: absolute;
+    top: -9px;
+    left: 20px;
+    background: var(--piece-bg);
+    padding: 0 10px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .piece-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15.5px;
+    line-height: 1.95;
+    color: #252522;
+  }
+  .piece-text p {
+    text-indent: 2em;
+  }
+  .piece-text p + p { margin-top: 0.3em; }
+
+  .piece-actions {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .piece-btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 5px 14px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-soft);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .piece-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(90, 90, 64, 0.04);
+  }
+  .piece-btn-primary {
+    background: var(--accent);
+    color: #f5f2ed;
+    border-color: var(--accent);
+  }
+  .piece-btn-primary:hover {
+    background: var(--accent-hov);
+    color: #f5f2ed;
+  }
+  .piece-btn[disabled] { cursor: default; opacity: 0.55; }
+
+  /* ===== 输入区 ===== */
+  .chat-input-wrap {
+    border-top: 1px solid var(--rule-soft);
+    padding: 16px 32px 20px;
+    background: var(--bg);
+  }
+  .chat-input-box {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--bg-elev);
+    transition: border-color .2s;
+  }
+  .chat-input-box:focus-within { border-color: var(--accent-soft); }
+  .chat-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    resize: none;
+    padding: 14px 16px 8px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+    min-height: 62px;
+    max-height: 180px;
+  }
+  .chat-input::placeholder {
+    color: var(--ink-faded);
+    font-style: italic;
+    font-family: 'Fraunces', 'Noto Serif SC', serif;
+  }
+  .chat-input-footer {
+    display: flex;
+    align-items: center;
+    padding: 4px 10px 10px 14px;
+    gap: 10px;
+  }
+  .input-hint {
+    font-size: 11px;
+    color: var(--ink-faded);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+  .input-hint kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 1px 6px;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    color: var(--ink-soft);
+    font-style: normal;
+    margin: 0 2px;
+  }
+  .send-btn {
+    margin-left: auto;
+    background: var(--accent);
+    color: #f5f2ed;
+    border: none;
+    padding: 6px 20px;
+    border-radius: 2px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .send-btn:hover { background: var(--accent-hov); }
+
+  /* ===== 编辑器 ===== */
+  .editor-top {
+    padding: 24px 52px 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .piece-title-input {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    border: none;
+    background: transparent;
+    outline: none;
+    flex: 1;
+    padding: 0;
+  }
+  .piece-title-input::placeholder {
+    color: var(--ink-faded);
+    font-style: italic;
+  }
+  .word-count {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-faded);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .editor-divider {
+    margin: 8px 52px 20px;
+    height: 1px;
+    background: linear-gradient(to right, var(--rule) 0%, var(--rule) 60%, transparent);
+  }
+  .editor-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 52px 60px;
+  }
+  .editor {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    line-height: 2.0;
+    color: #222;
+    outline: none;
+    min-height: 300px;
+  }
+  .editor p {
+    margin-bottom: 0.1em;
+    text-indent: 2em;
+  }
+  .editor .hl {
+    background: var(--highlight);
+    padding: 0 2px;
+    border-radius: 2px;
+    transition: background 1.4s ease-out;
+  }
+  .editor .hl.fade { background: transparent; }
+  .editor-placeholder {
+    color: var(--ink-faded);
+    font-style: italic;
+    text-indent: 0;
+    font-family: 'Fraunces', 'Noto Serif SC', serif;
+  }
+
+  /* 正在输入的三个点 */
+  .typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .typing-dots span {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    animation: blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  /* 底部页脚小字 */
+  .editor-foot {
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink-faded);
+    letter-spacing: 0.2em;
+    padding: 32px 0 8px;
+  }
+  .editor-foot::before, .editor-foot::after {
+    content: "·";
+    margin: 0 10px;
+    color: var(--rule);
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand" onclick="location.href='pieces.html'">Narrative Engine</div>
+  <div class="breadcrumb">
+    <a href="pieces.html" style="color:inherit">我的短篇</a>
+    <span class="sep">/</span>
+    <span class="cur" id="crumb-title">雨中的旧伞</span>
+  </div>
+  <div class="topbar-right">
+    <span class="save-state" id="save-state">已自动保存 · 刚刚</span>
+    <button class="topbar-btn">导出</button>
+    <a class="topbar-btn" href="settings.html" style="text-decoration:none;display:inline-flex;align-items:center">设置</a>
+  </div>
+</div>
+
+<div class="style-bar">
+  <span class="style-label">风格</span>
+  <div class="style-tags">
+    <span class="tag tag-on">冷峻</span>
+    <span class="tag tag-on">短句</span>
+    <span class="tag tag-off">克制</span>
+    <span class="tag tag-off">抒情</span>
+    <span class="tag tag-off">意识流</span>
+    <span class="tag tag-off">口语</span>
+  </div>
+  <span class="style-add">+ 自定义说明</span>
+</div>
+
+<div class="main" data-screen-label="Editor">
+
+  <!-- ============ 左:对话 ============ -->
+  <div class="panel-chat">
+    <div class="chat-scroll" id="chat-scroll">
+
+      <div class="msg msg-ai">
+        <div class="msg-meta">叙事引擎</div>
+        <div class="msg-body">
+          <p>你刚才说想写一个关于"一把旧伞"的故事。我看了下你在右边写的开头——"雨下了整整一个下午"——这是一个很安静的切入。</p>
+          <p>在继续之前,我想先问你两个问题:这把伞是谁的?它为什么旧了,是磨损的那种旧,还是被什么人用过很久那种旧?</p>
+        </div>
+      </div>
+
+      <div class="msg msg-user">
+        <div class="msg-body">
+          是我母亲的伞。她已经走了三年。这把伞一直放在玄关,我一直没动它。今天雨很大,我想用它,但又犹豫了。
+        </div>
+      </div>
+
+      <div class="msg msg-ai">
+        <div class="msg-meta">叙事引擎</div>
+        <div class="msg-body">
+          <p>谢谢你说出来。这个故事的核心不是"伞",是"犹豫"。你犹豫的不是用这把伞,是动这件她留下的东西——一旦用了,伞就会从"她的"变成"日常"。</p>
+          <p>你希望这篇散文停在哪里?是走进雨里,还是最终没走?</p>
+        </div>
+      </div>
+
+      <div class="msg msg-user">
+        <div class="msg-body">
+          我想让它停在我把手放在伞柄上的那一刻。不说我到底用没用。
+        </div>
+      </div>
+
+      <div class="msg msg-ai">
+        <div class="msg-meta">叙事引擎</div>
+        <div class="msg-body">
+          <p>好。那就让读者停在那只手上。</p>
+          <p>我试着按你的风格——<em style="font-style:italic;color:var(--accent)">冷峻、短句</em>——接着你的开头写一段。你看看感觉对不对:</p>
+        </div>
+
+        <div class="piece-card fade-in">
+          <div class="piece-text">
+            <p>雨下了整整一个下午。</p>
+            <p>玄关的那把伞,我看了它三年。黑色的,伞骨有一根弯了。她走的前一年买的,据说不贵。</p>
+            <p>我把手放在伞柄上。</p>
+          </div>
+          <div class="piece-actions">
+            <button class="piece-btn">重写</button>
+            <button class="piece-btn">替换选中段</button>
+            <button class="piece-btn piece-btn-primary">追加到编辑器 →</button>
+          </div>
+        </div>
+
+        <div class="msg-body" style="margin-top: 14px;">
+          <p>我把"玄关的那把伞,我看了它三年"放在第二段开头,是想让时间一下子跳开——前一段是下午,后一段已经是三年。如果你觉得跳得太硬,我可以改成更柔和的过渡。</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chat-input-wrap">
+      <div class="chat-input-box">
+        <textarea class="chat-input" id="chat-input" placeholder="告诉它你的想法,或者让它帮你写一段…"></textarea>
+        <div class="chat-input-footer">
+          <span class="input-hint"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
+          <button class="send-btn" id="send-btn">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 右:编辑器 ============ -->
+  <div class="panel-write">
+    <div class="editor-top">
+      <input class="piece-title-input" id="piece-title" value="雨中的旧伞" />
+      <span class="word-count" id="word-count">47 字 · 草稿</span>
+    </div>
+    <div class="editor-divider"></div>
+
+    <div class="editor-scroll">
+      <div class="editor" id="editor" contenteditable="true" spellcheck="false">
+        <p>雨下了整整一个下午。</p>
+        <p>玄关的那把伞,我看了它三年。</p>
+        <p class="editor-placeholder">——在这里继续写,或让左边的 AI 帮你续写。它会始终看着你的文字。</p>
+      </div>
+      <div class="editor-foot">MS · 未完</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---- 标题 ↔ 面包屑 ----
+  const title = document.getElementById('piece-title');
+  const crumb = document.getElementById('crumb-title');
+  title.addEventListener('input', (e) => {
+    crumb.textContent = e.target.value || '未命名短篇';
+    bumpSave();
+  });
+
+  // ---- 风格标签 ----
+  document.querySelectorAll('.tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      tag.classList.toggle('tag-on');
+      tag.classList.toggle('tag-off');
+      bumpSave();
+    });
+  });
+
+  // ---- textarea 自动撑高 ----
+  const ta = document.getElementById('chat-input');
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+  });
+
+  // ---- 字数统计 ----
+  const editor = document.getElementById('editor');
+  const wc = document.getElementById('word-count');
+  function countChars() {
+    const text = editor.innerText.replace(/\s|——在这里继续写[\s\S]*$/g, '');
+    return [...text].length;
+  }
+  function refreshWordCount() {
+    const n = countChars();
+    wc.textContent = `${n} 字 · 草稿`;
+  }
+  editor.addEventListener('input', () => { refreshWordCount(); bumpSave(); });
+  refreshWordCount();
+
+  // ---- 保存状态 ----
+  const save = document.getElementById('save-state');
+  let saveTimer;
+  function bumpSave() {
+    save.textContent = '正在保存…';
+    save.style.opacity = '0.7';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      save.textContent = '已自动保存 · 刚刚';
+      save.style.opacity = '1';
+    }, 700);
+  }
+
+  // ---- 追加到编辑器 ----
+  function appendToEditor(texts, fromBtn) {
+    const ph = editor.querySelector('.editor-placeholder');
+    if (ph) ph.remove();
+    const newP = [];
+    texts.forEach(t => {
+      const np = document.createElement('p');
+      np.className = 'hl';
+      np.textContent = t;
+      editor.appendChild(np);
+      newP.push(np);
+    });
+    // 滚动到底
+    const scroll = editor.parentElement;
+    scroll.scrollTo({ top: scroll.scrollHeight, behavior: 'smooth' });
+    // 高亮渐隐
+    setTimeout(() => newP.forEach(p => p.classList.add('fade')), 1200);
+    if (fromBtn) {
+      fromBtn.textContent = '✓ 已追加';
+      fromBtn.disabled = true;
+    }
+    refreshWordCount();
+    bumpSave();
+  }
+
+  document.querySelectorAll('.piece-btn-primary').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.piece-card');
+      const texts = [...card.querySelectorAll('.piece-text p')].map(p => p.textContent);
+      appendToEditor(texts, btn);
+    });
+  });
+
+  // ---- 替换选中段 ----
+  document.querySelectorAll('.piece-btn').forEach(btn => {
+    if (btn.textContent.trim() !== '替换选中段') return;
+    btn.addEventListener('click', () => {
+      const sel = window.getSelection();
+      if (!sel.rangeCount || sel.isCollapsed) {
+        // 轻微提示
+        const orig = btn.textContent;
+        btn.textContent = '请先在右侧选中一段';
+        btn.style.color = 'var(--accent)';
+        setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 1400);
+        return;
+      }
+      const card = btn.closest('.piece-card');
+      const texts = [...card.querySelectorAll('.piece-text p')].map(p => p.textContent);
+      const range = sel.getRangeAt(0);
+      // 验证选区在 editor 内
+      if (!editor.contains(range.commonAncestorContainer)) return;
+      range.deleteContents();
+      texts.reverse().forEach(t => {
+        const p = document.createElement('p');
+        p.className = 'hl';
+        p.textContent = t;
+        range.insertNode(p);
+      });
+      sel.removeAllRanges();
+      setTimeout(() => editor.querySelectorAll('.hl').forEach(p => p.classList.add('fade')), 1200);
+      refreshWordCount();
+      bumpSave();
+    });
+  });
+
+  // ---- 重写(演示) ----
+  document.querySelectorAll('.piece-btn').forEach(btn => {
+    if (btn.textContent.trim() !== '重写') return;
+    btn.addEventListener('click', () => {
+      const orig = btn.textContent;
+      btn.textContent = '正在重写…';
+      btn.disabled = true;
+      setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 900);
+    });
+  });
+
+  // ---- 发送消息 + 假流式 AI 回复 ----
+  const chatScroll = document.getElementById('chat-scroll');
+  const sendBtn = document.getElementById('send-btn');
+
+  const CANNED_REPLIES = [
+    '我听到了。你要不要先让句子更短一点——就像呼吸放慢那样?',
+    '你描述的那只手,是犹豫的手,不是决定的手。也许整段就停在手上,别再写动作。',
+    '那我试着去掉副词,把句子削到只剩骨头。你看下一版:',
+    '这里可以不解释。读者会比你想的更耐心。',
+  ];
+  let replyIdx = 0;
+
+  function addUserMsg(text) {
+    const m = document.createElement('div');
+    m.className = 'msg msg-user fade-in';
+    m.innerHTML = `<div class="msg-body"></div>`;
+    m.querySelector('.msg-body').textContent = text;
+    chatScroll.appendChild(m);
+    chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+  }
+
+  function addAiStreaming(text) {
+    const m = document.createElement('div');
+    m.className = 'msg msg-ai fade-in';
+    m.innerHTML = `
+      <div class="msg-meta">叙事引擎<span class="typing-dots"><span></span><span></span><span></span></span></div>
+      <div class="msg-body"><p></p></div>`;
+    chatScroll.appendChild(m);
+    const pEl = m.querySelector('p');
+    const dots = m.querySelector('.typing-dots');
+    chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+
+    let i = 0;
+    const step = () => {
+      if (i >= text.length) {
+        dots.remove();
+        return;
+      }
+      pEl.textContent += text[i++];
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      setTimeout(step, 28 + Math.random() * 40);
+    };
+    setTimeout(step, 500);
+  }
+
+  function send() {
+    const v = ta.value.trim();
+    if (!v) return;
+    addUserMsg(v);
+    ta.value = '';
+    ta.style.height = 'auto';
+    const reply = CANNED_REPLIES[replyIdx % CANNED_REPLIES.length];
+    replyIdx++;
+    setTimeout(() => addAiStreaming(reply), 350);
+  }
+
+  sendBtn.addEventListener('click', send);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  });
+
+  // ---- 自定义风格说明 ----
+  document.querySelector('.style-add').addEventListener('click', () => {
+    const v = prompt('补充一条风格说明(例如:避免形容词,像日记那样白描)');
+    if (!v) return;
+    const t = document.createElement('span');
+    t.className = 'tag tag-on';
+    t.textContent = v.slice(0, 20);
+    t.addEventListener('click', () => {
+      t.classList.toggle('tag-on');
+      t.classList.toggle('tag-off');
+    });
+    document.querySelector('.style-tags').appendChild(t);
+  });
+
+  // ---- 编辑器失焦时清理占位符行为 ----
+  editor.addEventListener('focus', () => {
+    const ph = editor.querySelector('.editor-placeholder');
+    if (ph) {
+      // 不删;把光标放到占位符前
+    }
+  });
+  editor.addEventListener('keydown', () => {
+    const ph = editor.querySelector('.editor-placeholder');
+    if (ph) ph.remove();
+  });
+</script>
+
+</body>
+</html>

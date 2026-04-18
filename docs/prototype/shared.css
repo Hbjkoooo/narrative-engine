@@ -1,0 +1,205 @@
+/* ============================================================
+   Narrative Engine · 叙事引擎 — shared styles
+   米色纸张 · 墨绿点缀 · 衬线书卷气
+   ============================================================ */
+
+:root {
+  --bg:          #f5f2ed;
+  --bg-elev:     #fbf9f4;
+  --bg-editor:   #fdfcf8;
+  --ink:         #2a2a28;
+  --ink-soft:    #5a5a55;
+  --ink-faded:   #8a8a85;
+  --accent:      #5a5a40;
+  --accent-hov:  #4a4a34;
+  --accent-soft: #9a9a7a;
+  --rule:        #d9d4c7;
+  --rule-soft:   #e8e3d6;
+  --piece-bg:    #fffefa;
+  --piece-edge:  #c9c2ae;
+  --user-bubble: #edeadf;
+  --highlight:   #f0e4c5;
+  --dot-live:    #9bb389;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Noto Serif SC', 'Fraunces', Georgia, serif;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  height: 54px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  background: var(--bg);
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  cursor: pointer;
+}
+.brand::before {
+  content: "〝";
+  color: var(--accent-soft);
+  font-size: 24px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.topbar-nav {
+  margin-left: 40px;
+  display: flex;
+  gap: 22px;
+  font-size: 13.5px;
+}
+.topbar-nav a {
+  color: var(--ink-faded);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.topbar-nav a:hover { color: var(--ink-soft); }
+.topbar-nav a.cur {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.breadcrumb {
+  margin-left: 32px;
+  color: var(--ink-faded);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.breadcrumb .sep { color: var(--rule); }
+.breadcrumb .cur { color: var(--ink-soft); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.save-state {
+  font-size: 12px;
+  color: var(--ink-faded);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+}
+.save-state::before {
+  content: "●";
+  color: var(--dot-live);
+  font-size: 8px;
+  margin-right: 6px;
+  vertical-align: 2px;
+}
+
+.topbar-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .15s;
+}
+.topbar-btn:hover {
+  border-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #f5f2ed;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ---------- 通用按钮 ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #f5f2ed;
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hov);
+  border-color: var(--accent-hov);
+  color: #f5f2ed;
+}
+
+/* ---------- 斜体小标 ---------- */
+.italic-meta {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 3px;
+}
+
+/* ---------- 淡入 ---------- */
+@keyframes softFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: softFade .4s ease-out both; }
+
+/* ---------- 分隔线 ---------- */
+.rule-gradient {
+  height: 1px;
+  background: linear-gradient(to right, var(--rule) 0%, var(--rule) 60%, transparent);
+}

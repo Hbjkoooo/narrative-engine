@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 叙事引擎</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+  html, body { height: 100%; overflow: hidden; }
+
+  .stage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 35%, #fbf9f4 0%, transparent 70%),
+      var(--bg);
+  }
+
+  /* 顶部极小品牌行 */
+  .top-brand {
+    position: absolute;
+    top: 28px;
+    left: 32px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .top-brand::before {
+    content: "〝";
+    color: var(--accent-soft);
+    margin-right: 3px;
+    vertical-align: -1px;
+    font-size: 18px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 42px;
+  }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 58px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .hero-title .em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .hero-zh {
+    margin-top: 14px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+  }
+
+  /* 浮起的卡片 */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--rule);
+    padding: 44px 56px 38px;
+    width: 440px;
+    max-width: 100%;
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.02),
+      0 20px 40px -30px rgba(42, 42, 40, 0.25);
+    position: relative;
+  }
+
+  /* 卡片顶部小印 */
+  .card::before {
+    content: "登入 · enter";
+    position: absolute;
+    top: -10px;
+    left: 28px;
+    background: var(--bg-elev);
+    padding: 0 10px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .card-intro {
+    text-align: center;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .card-intro .quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 13px 0;
+    background: var(--accent);
+    color: var(--bg-elev);
+    border: none;
+    border-radius: 2px;
+    font-family: 'Noto Serif SC', 'Fraunces', serif;
+    font-size: 14.5px;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .login-btn:hover { background: var(--accent-hov); }
+
+  .login-btn .svg-mark {
+    width: 16px; height: 16px;
+    border: 1px solid currentColor;
+    opacity: 0.6;
+    display: inline-block;
+    position: relative;
+  }
+  .login-btn .svg-mark::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-left: 1px solid currentColor;
+    border-top: 1px solid currentColor;
+  }
+
+  .alt-login {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px 0;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 13.5px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .alt-login:hover {
+    border-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .card-footer {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--rule);
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-faded);
+    letter-spacing: 0.06em;
+    line-height: 1.8;
+  }
+
+  .tagline {
+    margin-top: 36px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faded);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  .bottom-credits {
+    position: absolute;
+    bottom: 22px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 32px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink-faded);
+    letter-spacing: 0.12em;
+  }
+
+  /* 左右两枚装饰——引号排印 */
+  .big-quote {
+    position: absolute;
+    font-family: 'Fraunces', serif;
+    font-size: 180px;
+    line-height: 1;
+    color: var(--accent-soft);
+    opacity: 0.14;
+    user-select: none;
+    pointer-events: none;
+  }
+  .big-quote.l { top: 70px; left: 60px; }
+  .big-quote.r { bottom: 80px; right: 60px; transform: rotate(180deg); }
+
+  @media (max-width: 720px) {
+    .big-quote { display: none; }
+    .hero-title { font-size: 40px; }
+    .card { padding: 36px 28px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" data-screen-label="Login">
+
+  <div class="top-brand">Narrative Engine</div>
+
+  <div class="big-quote l">〝</div>
+  <div class="big-quote r">〝</div>
+
+  <div class="hero">
+    <div class="hero-title">Narrative <span class="em">Engine</span></div>
+    <div class="hero-zh">叙 事 引 擎</div>
+  </div>
+
+  <div class="card">
+    <div class="card-intro">
+      <span class="quote">想法,被倾听之后,才会清晰。</span>
+      在这里,与一位懂文学的朋友<br>一起把模糊变成文字。
+    </div>
+
+    <button class="login-btn" onclick="window.location.href='pieces.html'">
+      <span class="svg-mark"></span>
+      用 GitHub 账号登录
+    </button>
+    <button class="alt-login" onclick="window.location.href='pieces.html'">以邮箱继续</button>
+
+    <div class="card-footer">
+      继续即表示你同意我们<br>
+      不会把你写下的任何一个字当作产品。
+    </div>
+  </div>
+
+  <div class="tagline">一个关于思考与文字的实验。</div>
+
+  <div class="bottom-credits">
+    <span>MMXXVI · 第一卷</span>
+    <span>凡 有 文 字 · 皆 有 犹 豫</span>
+  </div>
+
+</div>
+
+</body>
+</html>

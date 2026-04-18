@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于 · 叙事引擎</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+  body { overflow-y: auto; }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 70px 40px 140px;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  /* 题花 */
+  .frontispiece {
+    text-align: center;
+    padding-bottom: 50px;
+    margin-bottom: 50px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .frontispiece::after {
+    content: "❧";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg);
+    padding: 0 14px;
+    color: var(--accent-soft);
+    font-size: 18px;
+  }
+  .frontispiece .kicker {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.36em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .frontispiece .title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 52px;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .frontispiece .subtitle {
+    margin-top: 14px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .frontispiece .byline {
+    margin-top: 28px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-faded);
+    letter-spacing: 0.2em;
+  }
+
+  /* 引首 */
+  .epigraph {
+    padding: 0 40px;
+    margin-bottom: 48px;
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    position: relative;
+  }
+  .epigraph::before, .epigraph::after {
+    font-family: 'Fraunces', serif;
+    font-size: 48px;
+    color: var(--accent-soft);
+    line-height: 0;
+    opacity: 0.5;
+    vertical-align: -16px;
+  }
+  .epigraph::before { content: "〝"; margin-right: 4px; }
+  .epigraph::after  { content: "〞"; margin-left: 4px; }
+  .epigraph-src {
+    display: block;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--ink-faded);
+    letter-spacing: 0.12em;
+    font-style: italic;
+  }
+
+  /* 主体正文 */
+  article {
+    font-size: 16px;
+    line-height: 2.0;
+    color: var(--ink);
+  }
+
+  /* 小标题 */
+  article h2 {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--accent);
+    margin: 44px 0 18px;
+    letter-spacing: -0.005em;
+  }
+  article h2::before {
+    content: attr(data-num);
+    display: inline-block;
+    margin-right: 12px;
+    color: var(--accent-soft);
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    vertical-align: 3px;
+  }
+
+  article p {
+    text-indent: 2em;
+    margin-bottom: 0.4em;
+  }
+  article p.noindent { text-indent: 0; }
+
+  /* 首字 drop-cap */
+  article p.opener::first-letter {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 56px;
+    float: left;
+    line-height: 1;
+    padding: 6px 10px 0 0;
+    color: var(--accent);
+  }
+  article p.opener { text-indent: 0; }
+
+  /* pull quote */
+  .pullquote {
+    margin: 32px 0;
+    padding: 4px 0 4px 24px;
+    border-left: 2px solid var(--accent);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.7;
+    color: var(--ink);
+    text-indent: 0;
+  }
+
+  .emph { font-style: italic; color: var(--accent); }
+
+  /* 署名 */
+  .colophon {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--ink-faded);
+    letter-spacing: 0.12em;
+  }
+  .colophon .sig {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .ornament {
+    text-align: center;
+    color: var(--accent-soft);
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    letter-spacing: 0.8em;
+    margin: 28px 0 0;
+  }
+
+  .cta {
+    margin-top: 50px;
+    text-align: center;
+  }
+  .cta a {
+    display: inline-block;
+    padding: 11px 28px;
+    background: var(--accent);
+    color: var(--bg-elev);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    border-radius: 2px;
+    transition: background .15s;
+  }
+  .cta a:hover { background: var(--accent-hov); }
+  .cta .sub {
+    display: block;
+    margin-top: 14px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-faded);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand" onclick="location.href='pieces.html'">Narrative Engine</div>
+  <nav class="topbar-nav">
+    <a href="pieces.html">我的短篇</a>
+    <a href="about.html" class="cur">关于</a>
+    <a href="settings.html">设置</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="italic-meta">序 · preface</span>
+    <div class="avatar">李</div>
+  </div>
+</div>
+
+<div class="page" data-screen-label="About">
+
+  <section class="frontispiece">
+    <div class="kicker">关 于 这 个 工 具</div>
+    <h1 class="title">写慢一点</h1>
+    <div class="subtitle">— on the slow, patient craft of writing —</div>
+    <div class="byline">作 者 自 述 · MMXXVI</div>
+  </section>
+
+  <div class="epigraph">
+    一个人真正想说什么,<br>往往需要另一个人把它问出来。
+    <span class="epigraph-src">— 本工具的全部前提</span>
+  </div>
+
+  <article>
+
+    <p class="opener">这个工具的出发点,其实是对另一类工具的不满。</p>
+
+    <p>近几年流行的 AI 写作,几乎都在同一件事上比赛——如何让生成更快、字更多、效率更高。你输入一个标题,它给你一整篇文章。你输入一段提示,它替你写完整封邮件。这些工具很聪明,也很方便,但它们解决的是"把字填满"这件事。</p>
+
+    <p>我们关心的不是填满,是另一件事——<span class="emph">你到底想说什么</span>。</p>
+
+    <div class="pullquote">
+      填满是容易的。清晰是难的。而清晰几乎总是在和另一个人对话时,才一点一点出现。
+    </div>
+
+    <h2 data-num="I.">一个耐心的旁观者</h2>
+
+    <p>我们希望做一个工具,它不抢着替你写,它先听你讲。它会在你模糊的时候追问,在你笃定的时候退开,在你写下一句话后,指出这句话里其实藏着你没意识到的那个情绪。</p>
+
+    <p>所以,引擎不会在打开时问你"今天要写什么主题",也不会给你一份"五种开头模板"。它只会有一张空白的纸,和一个愿意倾听的影子——像一位懂文学的朋友,像一位温和的编辑,像罗杰斯学派的那种心理师,把问题退还给你自己。</p>
+
+    <h2 data-num="II.">让你始终是作者</h2>
+
+    <p>编辑器一直在右边。左边是对话,右边是文字。这个布局是整个产品里我们最坚持的一件事——<span class="emph">文字不是从对话框里喷出来的,是你和引擎一起,一段一段,放到纸上的。</span></p>
+
+    <p>当引擎提出一段文字时,它会像一张小卡片一样浮在对话里,而不是直接塞进你的稿子。你可以看一眼、改一改、拒绝它,或者决定——"好,这段我要"——再把它追加到右边。这个动作很重要。它意味着每一段进入你稿子里的话,都是你挑进去的,不是被写进去的。</p>
+
+    <h2 data-num="III.">关于这个名字</h2>
+
+    <p>Narrative Engine,叙事引擎。它叫引擎,不叫 Writer,不叫 Copilot。引擎的意思是——它是一种动力,是一种让事情开始转动的东西。但方向盘不在它手上。</p>
+
+    <div class="pullquote">
+      我们相信,一篇好文章不是被"生成"的,<br>是被"想清楚的"。
+    </div>
+
+    <h2 data-num="IV.">给谁用</h2>
+
+    <p>这个工具不适合写报告、邮件、工作文档——那些东西有更快的方案。它适合写那种一直想写但写不出来的东西:关于某个人,关于一段不太愿意回想的日子,关于一个你说不清楚但总在心里打转的感受。</p>
+
+    <p>换句话说,它不是让你写得更多,是让你更有勇气写那几件一直没写下来的。</p>
+
+    <p class="noindent" style="margin-top: 36px; color: var(--ink-soft); font-style: italic; font-family: 'Fraunces', 'Noto Serif SC', serif;">
+      如果你打开它,写了一小段,然后关掉,什么也没发布、没分享、没保存到云端——对我们来说,这也是它完成了工作。
+    </p>
+
+    <div class="ornament">· · · ❧ · · ·</div>
+
+    <div class="colophon">
+      <span class="sig">— 编者</span>
+      <span>叙事引擎 · 第 I 卷 · MMXXVI 春</span>
+    </div>
+
+    <div class="cta">
+      <a href="pieces.html">回到我的短篇</a>
+      <span class="sub">或 新 开 一 篇 · begin anew</span>
+    </div>
+
+  </article>
+
+</div>
+
+</body>
+</html>
